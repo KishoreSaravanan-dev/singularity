@@ -1,0 +1,8 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="RunAnywhereKotlinSDK-jvm-0.1.5-SNAPSHOT">
+    <output-path>$USER_HOME$/Downloads/runanywhere-sdks-main/runanywhere-sdks-main/sdk/runanywhere-kotlin/build/libs</output-path>
+    <root id="archive" name="RunAnywhereKotlinSDK-jvm-0.1.5-SNAPSHOT.jar">
+      <element id="module-output" name="RunAnywhereKotlinSDK.jvmMain" />
+    </root>
+  </artifact>
+</component>

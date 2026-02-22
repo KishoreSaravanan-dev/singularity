@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="GradleMigrationSettings" migrationVersion="1" />
+  <component name="GradleSettings">
+    <option name="linkedExternalProjectsSettings">
+      <GradleProjectSettings>
+        <compositeConfiguration>
+          <compositeBuild compositeDefinitionSource="SCRIPT">
+            <builds>
+              <build path="$USER_HOME$/Downloads/runanywhere-sdks-main/runanywhere-sdks-main/sdk/runanywhere-kotlin" name="RunAnywhereKotlinSDK">
+                <projects>
+                  <project path="$USER_HOME$/Downloads/runanywhere-sdks-main/runanywhere-sdks-main/sdk/runanywhere-kotlin" />
+                  <project path="$USER_HOME$/Downloads/runanywhere-sdks-main/runanywhere-sdks-main/sdk/runanywhere-kotlin/modules" />
+                  <project path="$USER_HOME$/Downloads/runanywhere-sdks-main/runanywhere-sdks-main/sdk/runanywhere-kotlin/modules/runanywhere-core-llamacpp" />
+                  <project path="$USER_HOME$/Downloads/runanywhere-sdks-main/runanywhere-sdks-main/sdk/runanywhere-kotlin/modules/runanywhere-core-onnx" />
+                </projects>
+              </build>
+            </builds>
+          </compositeBuild>
+        </compositeConfiguration>
+        <option name="testRunner" value="CHOOSE_PER_TEST" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$" />
+        <option name="gradleJvm" value="#GRADLE_LOCAL_JAVA_HOME" />
+        <option name="modules">
+          <set>
+            <option value="$PROJECT_DIR$" />
+            <option value="$PROJECT_DIR$/app" />
+            <option value="$USER_HOME$/Downloads/runanywhere-sdks-main/runanywhere-sdks-main/sdk/runanywhere-kotlin" />
+            <option value="$USER_HOME$/Downloads/runanywhere-sdks-main/runanywhere-sdks-main/sdk/runanywhere-kotlin/modules" />
+            <option value="$USER_HOME$/Downloads/runanywhere-sdks-main/runanywhere-sdks-main/sdk/runanywhere-kotlin/modules/runanywhere-core-llamacpp" />
+            <option value="$USER_HOME$/Downloads/runanywhere-sdks-main/runanywhere-sdks-main/sdk/runanywhere-kotlin/modules/runanywhere-core-onnx" />
+          </set>
+        </option>
+      </GradleProjectSettings>
+      <GradleProjectSettings>
+        <option name="testRunner" value="CHOOSE_PER_TEST" />
+        <option name="externalProjectPath" value="$USER_HOME$/Downloads/runanywhere-sdks-main/runanywhere-sdks-main/sdk/runanywhere-kotlin" />
+        <option name="gradleJvm" value="#GRADLE_LOCAL_JAVA_HOME" />
+        <option name="modules">
+          <set>
+            <option value="$USER_HOME$/Downloads/runanywhere-sdks-main/runanywhere-sdks-main/sdk/runanywhere-kotlin" />
+            <option value="$USER_HOME$/Downloads/runanywhere-sdks-main/runanywhere-sdks-main/sdk/runanywhere-kotlin/modules" />
+            <option value="$USER_HOME$/Downloads/runanywhere-sdks-main/runanywhere-sdks-main/sdk/runanywhere-kotlin/modules/runanywhere-core-llamacpp" />
+            <option value="$USER_HOME$/Downloads/runanywhere-sdks-main/runanywhere-sdks-main/sdk/runanywhere-kotlin/modules/runanywhere-core-onnx" />
+          </set>
+        </option>
+      </GradleProjectSettings>
+      <GradleProjectSettings>
+        <option name="testRunner" value="CHOOSE_PER_TEST" />
+        <option name="externalProjectPath" value="$USER_HOME$/Downloads/runanywhere-sdks-main/runanywhere-sdks-main/sdk/runanywhere-kotlin/.gradle" />
+        <option name="gradleJvm" value="#GRADLE_LOCAL_JAVA_HOME" />
+      </GradleProjectSettings>
+    </option>
+  </component>
+</project>
