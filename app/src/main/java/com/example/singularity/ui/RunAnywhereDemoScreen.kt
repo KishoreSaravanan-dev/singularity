@@ -17,6 +17,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.singularity.ChatMessage
 import com.example.singularity.MainViewModel
 import com.example.singularity.features.worklog.WorkLogScreen
+import com.example.singularity.ui.theme.GlassBackground
+import com.example.singularity.ui.theme.GlassCard
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,11 +62,14 @@ fun SetupScreen(viewModel: MainViewModel) {
     val isInProgress by viewModel.isSetupInProgress.collectAsState()
     val error by viewModel.setupError.collectAsState()
 
-    Column(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+    GlassBackground(
+        modifier = Modifier.fillMaxSize()
     ) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
         Text(
             text = "AI Model Setup",
             style = MaterialTheme.typography.headlineMedium
@@ -155,6 +160,7 @@ fun SetupScreen(viewModel: MainViewModel) {
                 )
             }
         }
+        }
     }
 }
 
@@ -164,32 +170,36 @@ fun LLMScreen(viewModel: MainViewModel) {
     val chatInput by viewModel.chatInput.collectAsState()
     val isGenerating by viewModel.isGenerating.collectAsState()
 
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        LazyColumn(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            reverseLayout = false
-        ) {
-            items(chatHistory) { message ->
-                ChatBubble(message)
-            }
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TextField(
-                value = chatInput,
-                onValueChange = { viewModel.onChatInputChange(it) },
-                modifier = Modifier.weight(1f),
-                placeholder = { Text("Ask something...") },
-                enabled = !isGenerating
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Button(
-                onClick = { viewModel.sendMessage() },
-                enabled = !isGenerating && chatInput.isNotBlank()
+    GlassBackground(
+        modifier = Modifier.fillMaxSize()
+    ) {
+        Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+            LazyColumn(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                reverseLayout = false
             ) {
-                Text(if (isGenerating) "..." else "Send")
+                items(chatHistory) { message ->
+                    ChatBubble(message)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextField(
+                    value = chatInput,
+                    onValueChange = { viewModel.onChatInputChange(it) },
+                    modifier = Modifier.weight(1f),
+                    placeholder = { Text("Ask something...") },
+                    enabled = !isGenerating
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Button(
+                    onClick = { viewModel.sendMessage() },
+                    enabled = !isGenerating && chatInput.isNotBlank()
+                ) {
+                    Text(if (isGenerating) "..." else "Send")
+                }
             }
         }
     }
@@ -203,10 +213,9 @@ fun ChatBubble(message: ChatMessage) {
             .padding(vertical = 4.dp),
         contentAlignment = if (message.isUser) Alignment.CenterEnd else Alignment.CenterStart
     ) {
-        Surface(
-            color = if (message.isUser) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer,
-            shape = RoundedCornerShape(8.dp),
-            modifier = Modifier.widthIn(max = 300.dp)
+        GlassCard(
+            modifier = Modifier
+                .widthIn(max = 300.dp)
         ) {
             Text(
                 text = message.text,

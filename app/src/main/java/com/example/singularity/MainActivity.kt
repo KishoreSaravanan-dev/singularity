@@ -10,7 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import com.example.singularity.services.AIService
-import com.example.singularity.ui.RunAnywhereDemoScreen
+import com.example.singularity.ui.main.SingularityMainScreen
 import com.example.singularity.ui.theme.SingularityTheme
 
 class MainActivity : ComponentActivity() {
@@ -41,7 +41,7 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    RunAnywhereDemoScreen()
+                    SingularityMainScreen()
                 }
             }
         }

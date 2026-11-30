@@ -6,9 +6,7 @@ plugins {
 
 android {
     namespace = "com.example.singularity"
-    compileSdk {
-        version = release(36)
-    }
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.example.singularity"
@@ -63,4 +61,10 @@ dependencies {
     implementation(libs.runanywhere.kotlin)
     implementation(libs.runanywhere.llamacpp)
     implementation(libs.runanywhere.onnx)
+    
+    // Gson for JSON serialization
+    implementation("com.google.code.gson:gson:2.10.1")
+    
+    // Material Icons Extended
+    implementation("androidx.compose.material:material-icons-extended:1.5.4")
 }

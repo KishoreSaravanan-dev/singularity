@@ -6,6 +6,7 @@ import android.os.Environment
 import android.os.StatFs
 import android.util.Log
 import com.runanywhere.sdk.public.RunAnywhere
+import com.runanywhere.sdk.public.SDKEnvironment
 import com.runanywhere.sdk.core.types.InferenceFramework
 import com.runanywhere.sdk.public.extensions.Models.DownloadState
 import com.runanywhere.sdk.public.extensions.LLM.LLMGenerationOptions
@@ -82,8 +83,12 @@ object AIService {
             
             if (!RunAnywhere.isInitialized) {
                 Log.d(TAG, "Initializing RunAnywhere SDK...")
-                RunAnywhere.initialize()
+                RunAnywhere.initialize(
+                    environment = SDKEnvironment.DEVELOPMENT
+                )
                 Log.d(TAG, "RunAnywhere SDK initialized successfully")
+                Log.d(TAG, "SDK Version: ${RunAnywhere.version}")
+                Log.d(TAG, "SDK Active: ${RunAnywhere.isActive}")
             }
             
             // Load persisted state
@@ -92,6 +97,7 @@ object AIService {
         } catch (e: Exception) {
             Log.e(TAG, "Failed to initialize AIService", e)
             currentState = ModelState.ERROR
+            throw e
         }
     }
     
@@ -206,7 +212,7 @@ object AIService {
             }
             
             // Check if already ready
-            if (currentState == ModelState.READY) {
+            if (currentState == ModelState.READY && llmModelId != null) {
                 Log.d(TAG, "Model already ready")
                 emit(ModelStatus(ModelState.READY, 1f, "Model ready", isModelReady = true))
                 return@flow
@@ -216,52 +222,111 @@ object AIService {
         }
         
         try {
+            Log.d(TAG, "===== Starting Model Setup =====")
+            
             // 1. Check device compatibility
             emit(ModelStatus(ModelState.INITIALIZING, 0f, "Checking device compatibility..."))
-            checkDeviceCompatibility().getOrThrow()
+            Log.d(TAG, "Step 1: Checking device compatibility")
+            val compatResult = checkDeviceCompatibility()
+            if (compatResult.isFailure) {
+                val error = compatResult.exceptionOrNull()?.message ?: "Compatibility check failed"
+                Log.e(TAG, "Compatibility check failed: $error")
+                throw Exception(error)
+            }
+            Log.d(TAG, "Device compatibility: OK")
             
             // 2. Initialize SDK if needed
             emit(ModelStatus(ModelState.INITIALIZING, 0.1f, "Preparing environment..."))
+            Log.d(TAG, "Step 2: Initializing SDK")
             if (!RunAnywhere.isInitialized) {
-                RunAnywhere.initialize()
+                Log.d(TAG, "SDK not initialized, initializing now...")
+                try {
+                    RunAnywhere.initialize(
+                        environment = SDKEnvironment.DEVELOPMENT
+                    )
+                    Log.d(TAG, "SDK initialized successfully")
+                    Log.d(TAG, "SDK Version: ${RunAnywhere.version}")
+                    Log.d(TAG, "SDK Active: ${RunAnywhere.isActive}")
+                } catch (e: Exception) {
+                    Log.e(TAG, "SDK initialization failed", e)
+                    throw Exception("Failed to initialize SDK: ${e.message}")
+                }
+            } else {
+                Log.d(TAG, "SDK already initialized")
             }
             
             // 3. Register LLM model
             emit(ModelStatus(ModelState.INITIALIZING, 0.2f, "Registering model..."))
-            val modelId = registerLLMModel()
+            Log.d(TAG, "Step 3: Registering LLM model")
+            val modelId = try {
+                registerLLMModel()
+            } catch (e: Exception) {
+                Log.e(TAG, "Model registration failed", e)
+                throw Exception("Failed to register model: ${e.message}")
+            }
             llmModelId = modelId
+            Log.d(TAG, "Model registered with ID: $modelId")
             
             // 4. Download model
             currentState = ModelState.DOWNLOADING
             emit(ModelStatus(ModelState.DOWNLOADING, 0.25f, "Starting download (350MB)..."))
             
-            Log.d(TAG, "Starting model download for ID: $modelId")
+            Log.d(TAG, "Step 4: Starting model download for ID: $modelId")
             
-            RunAnywhere.downloadModel(modelId).collect { progress ->
-                when (progress.state) {
-                    DownloadState.DOWNLOADING -> {
-                        val percent = progress.progress
-                        emit(ModelStatus(
-                            ModelState.DOWNLOADING,
-                            0.25f + (percent * 0.5f), // Map 0-1 to 0.25-0.75
-                            "Downloading: ${(percent * 100).toInt()}%"
-                        ))
-                        Log.d(TAG, "Download progress: ${(percent * 100).toInt()}%")
-                    }
-                    DownloadState.COMPLETED -> {
-                        Log.d(TAG, "Download completed successfully")
-                        emit(ModelStatus(ModelState.VERIFYING, 0.75f, "Download complete, verifying..."))
-                    }
-                    DownloadState.ERROR -> {
-                        val errorMsg = progress.error ?: "Unknown download error"
-                        Log.e(TAG, "Download error: $errorMsg")
-                        throw Exception("Download failed: $errorMsg")
-                    }
-                    else -> {
-                        Log.d(TAG, "Download state: ${progress.state}")
+            var downloadCompleted = false
+            var downloadError: String? = null
+            var lastProgress = 0f
+            
+            try {
+                RunAnywhere.downloadModel(modelId).collect { progress ->
+                    Log.d(TAG, "Download progress callback - State: ${progress.state}, Progress: ${progress.progress}")
+                    
+                    when (progress.state) {
+                        DownloadState.DOWNLOADING -> {
+                            val percent = progress.progress
+                            if (percent - lastProgress >= 0.05f || percent == 0f) { // Log every 5%
+                                Log.d(TAG, "Download progress: ${(percent * 100).toInt()}%")
+                                lastProgress = percent
+                            }
+                            emit(ModelStatus(
+                                ModelState.DOWNLOADING,
+                                0.25f + (percent * 0.5f), // Map 0-1 to 0.25-0.75
+                                "Downloading: ${(percent * 100).toInt()}%"
+                            ))
+                        }
+                        DownloadState.COMPLETED -> {
+                            Log.d(TAG, "Download completed successfully")
+                            downloadCompleted = true
+                            emit(ModelStatus(ModelState.VERIFYING, 0.75f, "Download complete, verifying..."))
+                        }
+                        DownloadState.ERROR -> {
+                            downloadError = progress.error ?: "Unknown download error"
+                            Log.e(TAG, "Download error: $downloadError")
+                        }
+                        else -> {
+                            Log.d(TAG, "Download state: ${progress.state}, Progress: ${progress.progress}")
+                        }
                     }
                 }
+                
+                Log.d(TAG, "Download flow completed. Completed=$downloadCompleted, Error=$downloadError")
+                
+                // Check if download actually completed
+                if (!downloadCompleted && downloadError == null) {
+                    downloadError = "Download did not complete properly"
+                    Log.e(TAG, "Download flow ended without completion or error")
+                }
+                
+                if (downloadError != null) {
+                    throw Exception("Download failed: $downloadError")
+                }
+                
+            } catch (e: Exception) {
+                Log.e(TAG, "Exception during model download", e)
+                throw Exception("Download failed: ${e.message ?: "Unknown error"}")
             }
+            
+            Log.d(TAG, "Step 5: Download successful, proceeding to load model")
             
             // 5. Verify download
             currentState = ModelState.VERIFYING
@@ -446,8 +511,30 @@ object AIService {
             appendLine("LLM Model ID: $llmModelId")
             appendLine("Is Downloading: $isDownloading")
             appendLine("SDK Initialized: ${RunAnywhere.isInitialized}")
+            if (RunAnywhere.isInitialized) {
+                appendLine("SDK Version: ${RunAnywhere.version}")
+                appendLine("SDK Active: ${RunAnywhere.isActive}")
+            }
             appendLine("Available Storage: ${getAvailableStorageSpaceMB()}MB")
             appendLine("Max Memory: ${Runtime.getRuntime().maxMemory() / (1024 * 1024)}MB")
+            appendLine("Free Memory: ${Runtime.getRuntime().freeMemory() / (1024 * 1024)}MB")
+            appendLine("Files Dir: ${appContext.filesDir.absolutePath}")
+        }
+    }
+    
+    /**
+     * Force clear all state and retry
+     */
+    fun forceReset() {
+        try {
+            Log.d(TAG, "Force resetting AIService state...")
+            persistState(null, false)
+            currentState = ModelState.IDLE
+            llmModelId = null
+            isDownloading = false
+            Log.d(TAG, "State reset complete")
+        } catch (e: Exception) {
+            Log.e(TAG, "Error during force reset", e)
         }
     }
 }
